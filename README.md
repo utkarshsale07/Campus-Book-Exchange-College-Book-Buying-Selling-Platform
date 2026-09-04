@@ -1,0 +1,2 @@
+# Campus-Book-Exchange-College-Book-Buying-Selling-Platform
+Developed a college-exclusive book exchange platform that enables students to buy, sell, and exchange used academic books within campus. Features include secure student authentication, book listings with images and pricing, search and filtering by subject or semester, buyer-seller communication, and admin management of users and listings.
