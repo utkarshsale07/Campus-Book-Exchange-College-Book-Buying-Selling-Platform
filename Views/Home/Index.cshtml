@@ -1,0 +1,571 @@
+﻿@using CampusBookExchange.Models
+
+@{
+    ViewData["Title"] = "Campus Book Exchange";
+}
+
+<div class="container-fluid px-0">
+
+    <!-- ========================= -->
+    <!-- HERO SECTION -->
+    <!-- ========================= -->
+
+    <section class="bg-primary text-white">
+
+        <div class="container py-5">
+
+            <div class="row align-items-center py-4">
+
+                <div class="col-lg-7">
+
+                    <span class="badge bg-white text-primary px-3 py-2 mb-3">
+                        🎓 College-Exclusive Marketplace
+                    </span>
+
+                    <h1 class="display-4 fw-bold mb-3">
+                        Buy, Sell & Exchange
+                        <br />
+                        Academic Books
+                    </h1>
+
+                    <p class="lead mb-4"
+                       style="max-width:650px;">
+
+                        Find affordable second-hand textbooks from
+                        students on your campus, or give your old
+                        books a new life.
+
+                    </p>
+
+
+                    <div class="d-flex flex-column flex-sm-row gap-2">
+
+                        <a asp-controller="Books"
+                           asp-action="Index"
+                           class="btn btn-light btn-lg px-4">
+
+                            📚 Browse Books
+
+                        </a>
+
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <a asp-controller="Books"
+                               asp-action="Create"
+                               class="btn btn-outline-light btn-lg px-4">
+
+                                ➕ List a Book
+
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account"
+                               asp-action="Register"
+                               class="btn btn-outline-light btn-lg px-4">
+
+                                🚀 Join Campus Exchange
+
+                            </a>
+                        }
+
+                    </div>
+
+                </div>
+
+
+                <!-- HERO ICON -->
+
+                <div class="col-lg-5 text-center mt-5 mt-lg-0">
+
+                    <div class="bg-white bg-opacity-10 rounded-circle mx-auto d-flex align-items-center justify-content-center"
+                         style="width:280px; height:280px;">
+
+                        <span style="font-size:130px;">
+                            📚
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================= -->
+    <!-- SEARCH SECTION -->
+    <!-- ========================= -->
+
+    <section class="container">
+
+        <div class="card border-0 shadow-lg"
+             style="margin-top:-35px; position:relative; z-index:2;">
+
+            <div class="card-body p-4">
+
+                <h5 class="fw-bold mb-3">
+                    🔎 Find Your Book
+                </h5>
+
+                <form asp-controller="Books"
+                      asp-action="Index"
+                      method="get">
+
+                    <div class="row g-2">
+
+                        <div class="col-12 col-md-9">
+
+                            <input type="text"
+                                   name="search"
+                                   class="form-control form-control-lg"
+                                   placeholder="Search by title, author or subject..." />
+
+                        </div>
+
+                        <div class="col-12 col-md-3">
+
+                            <button type="submit"
+                                    class="btn btn-primary btn-lg w-100">
+
+                                🔎 Search Books
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================= -->
+    <!-- FEATURES -->
+    <!-- ========================= -->
+
+    <section class="container py-5">
+
+        <div class="text-center mb-5">
+
+            <h2 class="fw-bold">
+                Everything You Need
+            </h2>
+
+            <p class="text-muted">
+                A simple and convenient way to exchange academic books.
+            </p>
+
+        </div>
+
+
+        <div class="row g-4">
+
+            <!-- BUY -->
+            <div class="col-12 col-md-4">
+
+                <div class="card h-100 border-0 shadow-sm text-center">
+
+                    <div class="card-body p-4">
+
+                        <div class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center mx-auto mb-3"
+                             style="width:75px; height:75px;">
+
+                            <span style="font-size:35px;">
+                                🛒
+                            </span>
+
+                        </div>
+
+                        <h5 class="fw-bold">
+                            Buy Affordable Books
+                        </h5>
+
+                        <p class="text-muted mb-0">
+
+                            Find used textbooks at student-friendly
+                            prices and save money on your academic needs.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- SELL -->
+            <div class="col-12 col-md-4">
+
+                <div class="card h-100 border-0 shadow-sm text-center">
+
+                    <div class="card-body p-4">
+
+                        <div class="rounded-circle bg-success bg-opacity-10 d-flex align-items-center justify-content-center mx-auto mb-3"
+                             style="width:75px; height:75px;">
+
+                            <span style="font-size:35px;">
+                                💰
+                            </span>
+
+                        </div>
+
+                        <h5 class="fw-bold">
+                            Sell Your Books
+                        </h5>
+
+                        <p class="text-muted mb-0">
+
+                            List your old academic books and connect
+                            with students who need them.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- EXCHANGE -->
+            <div class="col-12 col-md-4">
+
+                <div class="card h-100 border-0 shadow-sm text-center">
+
+                    <div class="card-body p-4">
+
+                        <div class="rounded-circle bg-warning bg-opacity-10 d-flex align-items-center justify-content-center mx-auto mb-3"
+                             style="width:75px; height:75px;">
+
+                            <span style="font-size:35px;">
+                                🔄
+                            </span>
+
+                        </div>
+
+                        <h5 class="fw-bold">
+                            Exchange Books
+                        </h5>
+
+                        <p class="text-muted mb-0">
+
+                            Exchange books with fellow students and
+                            get the resources you need without spending much.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================= -->
+    <!-- HOW IT WORKS -->
+    <!-- ========================= -->
+
+    <section class="bg-light">
+
+        <div class="container py-5">
+
+            <div class="text-center mb-5">
+
+                <h2 class="fw-bold">
+                    How It Works
+                </h2>
+
+                <p class="text-muted">
+                    Get started in just a few simple steps.
+                </p>
+
+            </div>
+
+
+            <div class="row g-4">
+
+                <!-- STEP 1 -->
+                <div class="col-12 col-md-4">
+
+                    <div class="text-center">
+
+                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3"
+                             style="width:65px; height:65px; font-size:25px;">
+
+                            1
+
+                        </div>
+
+                        <h5 class="fw-bold">
+                            Find a Book
+                        </h5>
+
+                        <p class="text-muted">
+                            Search for books by title, author,
+                            subject, department or semester.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- STEP 2 -->
+                <div class="col-12 col-md-4">
+
+                    <div class="text-center">
+
+                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3"
+                             style="width:65px; height:65px; font-size:25px;">
+
+                            2
+
+                        </div>
+
+                        <h5 class="fw-bold">
+                            Contact the Seller
+                        </h5>
+
+                        <p class="text-muted">
+                            View the book details and securely
+                            communicate with the seller.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- STEP 3 -->
+                <div class="col-12 col-md-4">
+
+                    <div class="text-center">
+
+                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3"
+                             style="width:65px; height:65px; font-size:25px;">
+
+                            3
+
+                        </div>
+
+                        <h5 class="fw-bold">
+                            Get Your Book
+                        </h5>
+
+                        <p class="text-muted">
+                            Arrange the exchange or purchase
+                            directly with the student.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================= -->
+    <!-- WHY CAMPUS BOOK EXCHANGE -->
+    <!-- ========================= -->
+
+    <section class="container py-5">
+
+        <div class="row align-items-center g-5">
+
+            <div class="col-lg-6">
+
+                <span class="badge bg-primary-subtle text-primary px-3 py-2 mb-3">
+                    Why Campus Book Exchange?
+                </span>
+
+                <h2 class="fw-bold mb-3">
+                    Save Money.
+                    <br />
+                    Share Knowledge.
+                    <br />
+                    Reduce Waste.
+                </h2>
+
+                <p class="text-muted">
+
+                    Campus Book Exchange helps students make better
+                    use of academic books that are no longer needed.
+                    Instead of leaving old textbooks unused, students
+                    can sell or exchange them with others on campus.
+
+                </p>
+
+
+                <div class="mt-4">
+
+                    <div class="d-flex mb-3">
+
+                        <div class="me-3">
+                            <span class="badge bg-success rounded-pill">
+                                ✓
+                            </span>
+                        </div>
+
+                        <div>
+                            <strong>Affordable</strong>
+
+                            <div class="text-muted small">
+                                Get academic books at lower prices.
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <div class="d-flex mb-3">
+
+                        <div class="me-3">
+                            <span class="badge bg-success rounded-pill">
+                                ✓
+                            </span>
+                        </div>
+
+                        <div>
+                            <strong>Campus Focused</strong>
+
+                            <div class="text-muted small">
+                                Connect with students from your college.
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <div class="d-flex">
+
+                        <div class="me-3">
+                            <span class="badge bg-success rounded-pill">
+                                ✓
+                            </span>
+                        </div>
+
+                        <div>
+                            <strong>Easy to Use</strong>
+
+                            <div class="text-muted small">
+                                Search, list and communicate from one platform.
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-lg-6">
+
+                <div class="card border-0 shadow-sm bg-light">
+
+                    <div class="card-body p-5 text-center">
+
+                        <div style="font-size:90px;">
+                            🎓
+                        </div>
+
+                        <h3 class="fw-bold mt-3">
+                            Built for Students
+                        </h3>
+
+                        <p class="text-muted mb-0">
+
+                            A simple campus marketplace designed
+                            to make academic book sharing easier.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================= -->
+    <!-- CALL TO ACTION -->
+    <!-- ========================= -->
+
+    <section class="bg-primary text-white">
+
+        <div class="container py-5 text-center">
+
+            <h2 class="fw-bold mb-3">
+                Ready to Exchange Your Books?
+            </h2>
+
+            <p class="lead mb-4">
+
+                Find your next textbook or give your old books
+                a new home.
+
+            </p>
+
+
+            <div class="d-flex justify-content-center flex-column flex-sm-row gap-2">
+
+                <a asp-controller="Books"
+                   asp-action="Index"
+                   class="btn btn-light btn-lg px-4">
+
+                    📚 Browse Books
+
+                </a>
+
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Books"
+                       asp-action="Create"
+                       class="btn btn-outline-light btn-lg px-4">
+
+                        ➕ List a Book
+
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Account"
+                       asp-action="Register"
+                       class="btn btn-outline-light btn-lg px-4">
+
+                        🚀 Register Now
+
+                    </a>
+                }
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>

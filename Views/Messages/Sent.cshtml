@@ -1,0 +1,92 @@
+﻿@model IEnumerable<CampusBookExchange.Models.Message>
+
+@{
+    ViewData["Title"] = "Sent Messages";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2>📤 Sent Messages</h2>
+            <p class="text-muted">
+                Messages you have sent to other students.
+            </p>
+        </div>
+
+        <a asp-action="Inbox"
+           class="btn btn-outline-primary">
+            📥 Inbox
+        </a>
+
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="card shadow-sm">
+            <div class="card-body text-center py-5">
+
+                <h4>📭 No sent messages</h4>
+
+                <p class="text-muted">
+                    Messages you send will appear here.
+                </p>
+
+                <a asp-controller="Books"
+                   asp-action="Index"
+                   class="btn btn-primary">
+                    Browse Books
+                </a>
+
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="list-group shadow-sm">
+
+            @foreach (var message in Model)
+            {
+                <a asp-action="Conversation"
+                   asp-route-receiverId="@message.ReceiverId"
+                   asp-route-bookId="@message.BookId"
+                   class="list-group-item list-group-item-action">
+
+                    <div class="d-flex justify-content-between">
+
+                        <div>
+
+                            <h5 class="mb-1">
+                                To:
+                                @(message.Receiver?.FullName
+                                    ?? message.Receiver?.Email)
+                            </h5>
+
+                            @if (message.Book != null)
+                            {
+                                <small class="text-primary">
+                                    📚 @message.Book.Title
+                                </small>
+                            }
+
+                            <p class="mb-1 mt-2">
+                                @message.Content
+                            </p>
+
+                        </div>
+
+                        <small class="text-muted">
+                            @message.SentAt.ToString(
+                                "dd MMM yyyy, hh:mm tt")
+                        </small>
+
+                    </div>
+
+                </a>
+            }
+
+        </div>
+    }
+
+</div>

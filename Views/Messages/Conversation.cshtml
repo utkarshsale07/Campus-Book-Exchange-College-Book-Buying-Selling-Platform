@@ -1,0 +1,155 @@
+﻿@model IEnumerable<CampusBookExchange.Models.Message>
+
+@{
+    ViewData["Title"] = "Conversation";
+}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-9 col-lg-8">
+
+            <div class="card shadow-sm">
+
+                <div class="card-header">
+
+                    <div class="d-flex justify-content-between
+                        align-items-center">
+
+                        <div>
+
+                            <h4 class="mb-0">
+                                💬 @ViewBag.OtherUserName
+                            </h4>
+
+                            @if (ViewBag.BookTitle != null)
+                            {
+                                <small class="text-muted">
+                                    📚 @ViewBag.BookTitle
+                                </small>
+                            }
+
+                        </div>
+
+                        <a asp-action="Inbox"
+                           class="btn btn-outline-primary btn-sm">
+                            ← Inbox
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <div class="card-body"
+                     style="max-height: 500px; overflow-y: auto;">
+
+                    @if (!Model.Any())
+                    {
+                        <div class="text-center text-muted py-5">
+
+                            <h5>No messages yet.</h5>
+
+                            <p>
+                                Start the conversation below.
+                            </p>
+
+                        </div>
+                    }
+                    else
+                    {
+                        @foreach (var message in Model)
+                        {
+                            var isMine =
+                                message.SenderId ==
+                                User.FindFirst(
+                                    System.Security.Claims.ClaimTypes.NameIdentifier
+                                )?.Value;
+
+                            <div class="d-flex mb-3
+                                @(isMine
+                                    ? "justify-content-end"
+                                    : "justify-content-start")">
+
+                                <div class="p-3 rounded shadow-sm
+                                    @(isMine
+                                        ? "bg-primary text-white"
+                                        : "bg-light")"
+                                     style="max-width: 75%;">
+
+                                    <div class="small mb-1
+                                        @(isMine
+                                            ? "text-white-50"
+                                            : "text-muted")">
+
+                                        @(isMine
+                                            ? "You"
+                                            : message.Sender?.FullName
+                                                ?? message.Sender?.Email)
+
+                                    </div>
+
+                                    <div>
+                                        @message.Content
+                                    </div>
+
+                                    <div class="small mt-2
+                                        @(isMine
+                                            ? "text-white-50"
+                                            : "text-muted")">
+
+                                        @message.SentAt.ToString(
+                                            "dd MMM yyyy, hh:mm tt")
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        }
+                    }
+
+                </div>
+
+                <div class="card-footer">
+
+                    <form asp-action="Reply"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="ReceiverId"
+                               value="@ViewBag.OtherUserId" />
+
+                        <input type="hidden"
+                               name="BookId"
+                               value="@ViewBag.BookId" />
+
+                        <div class="input-group">
+
+                            <textarea name="Content"
+                                      class="form-control"
+                                      rows="2"
+                                      maxlength="1000"
+                                      placeholder="Type your reply..."
+                                      required></textarea>
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                📤 Send
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,653 @@
+﻿@model IEnumerable<CampusBookExchange.Models.Book>
+@using CampusBookExchange.Models
+
+@{
+    ViewData["Title"] = "Browse Books";
+
+    var books = Model?.ToList() ?? new List<CampusBookExchange.Models.Book>();
+
+    string GetConditionClass(BookCondition condition)
+    {
+        return condition switch
+        {
+            BookCondition.New => "bg-success",
+            BookCondition.LikeNew => "bg-primary",
+            BookCondition.Good => "bg-info text-dark",
+            BookCondition.Acceptable => "bg-warning text-dark",
+            _ => "bg-secondary"
+        };
+    }
+
+    string GetListingClass(ListingType listingType)
+    {
+        return listingType == ListingType.Exchange
+            ? "bg-warning text-dark"
+            : "bg-primary";
+    }
+
+    string GetStatusClass(AvailabilityStatus status)
+    {
+        return status switch
+        {
+            AvailabilityStatus.Available => "bg-success",
+            AvailabilityStatus.Sold => "bg-danger",
+            AvailabilityStatus.Exchanged => "bg-secondary",
+            _ => "bg-secondary"
+        };
+    }
+}
+
+<div class="container py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+
+        <div>
+            <h1 class="fw-bold mb-1">
+                <span class="me-2">📚</span> Browse Books
+            </h1>
+
+            <p class="text-muted mb-0">
+                Find affordable academic books from students on campus.
+            </p>
+        </div>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-action="Create"
+               class="btn btn-primary">
+                <span class="me-1">➕</span>
+                List a Book
+            </a>
+        }
+
+    </div>
+
+
+    <!-- SEARCH & FILTER CARD -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white border-0 pt-4 px-4">
+
+            <h5 class="fw-bold mb-1">
+                🔎 Search & Filter Books
+            </h5>
+
+            <small class="text-muted">
+                Find books by title, department, semester, condition or price.
+            </small>
+
+        </div>
+
+        <div class="card-body px-4 pb-4">
+
+            <form asp-action="Index"
+                  method="get">
+
+                <div class="row g-3">
+
+                    <!-- SEARCH -->
+                    <div class="col-12 col-lg-6">
+
+                        <label class="form-label fw-semibold">
+                            Search
+                        </label>
+
+                        <input type="text"
+                               name="search"
+                               value="@ViewBag.Search"
+                               class="form-control"
+                               placeholder="Search title, author or subject..." />
+
+                    </div>
+
+
+                    <!-- DEPARTMENT -->
+                    <div class="col-12 col-md-6 col-lg-3">
+
+                        <label class="form-label fw-semibold">
+                            Department
+                        </label>
+
+                        <input type="text"
+                               name="department"
+                               value="@ViewBag.Department"
+                               class="form-control"
+                               placeholder="e.g. Computer Science" />
+
+                    </div>
+
+
+                    <!-- SEMESTER -->
+                    <div class="col-12 col-md-6 col-lg-3">
+
+                        <label class="form-label fw-semibold">
+                            Semester
+                        </label>
+
+                        <select name="semester"
+                                class="form-select">
+
+                            <option value="">All Semesters</option>
+
+                            @for (int i = 1; i <= 12; i++)
+                            {
+                                var isSelected =
+                                    ViewBag.Semester != null &&
+                                    (int)ViewBag.Semester == i;
+
+                                if (isSelected)
+                                {
+                                    <option value="@i" selected>
+                                        Semester @i
+                                    </option>
+                                }
+                                else
+                                {
+                                    <option value="@i">
+                                        Semester @i
+                                    </option>
+                                }
+                            }
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- CONDITION -->
+                    <div class="col-12 col-md-6 col-lg-3">
+
+                        <label class="form-label fw-semibold">
+                            Condition
+                        </label>
+
+                        <select name="condition"
+                                class="form-select">
+
+                            <option value="">All Conditions</option>
+
+                            @foreach (var item in Enum.GetValues<BookCondition>())
+                            {
+                                if (ViewBag.Condition?.ToString() == item.ToString())
+                                {
+                                    <option value="@item" selected>
+                                        @item
+                                    </option>
+                                }
+                                else
+                                {
+                                    <option value="@item">
+                                        @item
+                                    </option>
+                                }
+                            }
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- LISTING TYPE -->
+                    <div class="col-12 col-md-6 col-lg-3">
+
+                        <label class="form-label fw-semibold">
+                            Listing Type
+                        </label>
+
+                        <select name="listingType"
+                                class="form-select">
+
+                            <option value="">All Types</option>
+
+                            @foreach (var item in Enum.GetValues<ListingType>())
+                            {
+                                if (ViewBag.ListingType?.ToString() == item.ToString())
+                                {
+                                    <option value="@item" selected>
+                                        @item
+                                    </option>
+                                }
+                                else
+                                {
+                                    <option value="@item">
+                                        @item
+                                    </option>
+                                }
+                            }
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- MIN PRICE -->
+                    <div class="col-12 col-md-6 col-lg-3">
+
+                        <label class="form-label fw-semibold">
+                            Minimum Price
+                        </label>
+
+                        <div class="input-group">
+
+                            <span class="input-group-text">
+                                ₹
+                            </span>
+
+                            <input type="number"
+                                   name="minPrice"
+                                   value="@ViewBag.MinPrice"
+                                   class="form-control"
+                                   min="0"
+                                   step="0.01"
+                                   placeholder="0" />
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- MAX PRICE -->
+                    <div class="col-12 col-md-6 col-lg-3">
+
+                        <label class="form-label fw-semibold">
+                            Maximum Price
+                        </label>
+
+                        <div class="input-group">
+
+                            <span class="input-group-text">
+                                ₹
+                            </span>
+
+                            <input type="number"
+                                   name="maxPrice"
+                                   value="@ViewBag.MaxPrice"
+                                   class="form-control"
+                                   min="0"
+                                   step="0.01"
+                                   placeholder="5000" />
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- SORT -->
+                    <div class="col-12 col-md-6 col-lg-6">
+
+                        <label class="form-label fw-semibold">
+                            Sort By
+                        </label>
+
+                        <select name="sortOrder"
+                                class="form-select">
+
+                            @if (string.IsNullOrEmpty(ViewBag.SortOrder?.ToString()))
+                            {
+                                <option value="" selected>
+                                    Newest First
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="">
+                                    Newest First
+                                </option>
+                            }
+
+
+                            @if (ViewBag.SortOrder?.ToString() == "price_asc")
+                            {
+                                <option value="price_asc" selected>
+                                    Price: Low to High
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="price_asc">
+                                    Price: Low to High
+                                </option>
+                            }
+
+
+                            @if (ViewBag.SortOrder?.ToString() == "price_desc")
+                            {
+                                <option value="price_desc" selected>
+                                    Price: High to Low
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="price_desc">
+                                    Price: High to Low
+                                </option>
+                            }
+
+
+                            @if (ViewBag.SortOrder?.ToString() == "title")
+                            {
+                                <option value="title" selected>
+                                    Title: A-Z
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="title">
+                                    Title: A-Z
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- BUTTONS -->
+                    <div class="col-12">
+
+                        <div class="d-flex flex-column flex-sm-row gap-2 pt-2">
+
+                            <button type="submit"
+                                    class="btn btn-primary px-4">
+
+                                🔎 Search Books
+
+                            </button>
+
+                            <a asp-action="Index"
+                               class="btn btn-outline-secondary px-4">
+
+                                ✕ Clear Filters
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- RESULTS -->
+    @if (!books.Any())
+    {
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-body text-center py-5">
+
+                <div class="mb-3"
+                     style="font-size: 64px;">
+                    📚
+                </div>
+
+                <h3 class="fw-bold">
+                    No books found
+                </h3>
+
+                <p class="text-muted mb-4">
+                    We couldn't find any books matching your search or filters.
+                </p>
+
+                <div class="d-flex justify-content-center gap-2 flex-wrap">
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Clear Filters
+                    </a>
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a asp-action="Create"
+                           class="btn btn-primary">
+                            ➕ List a Book
+                        </a>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+    else
+    {
+
+        <!-- RESULTS HEADER -->
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-3 gap-2">
+
+            <div>
+                <h4 class="fw-bold mb-1">
+                    Available Books
+                </h4>
+
+                <span class="text-muted">
+                    @books.Count book(s) found
+                </span>
+            </div>
+
+            <span class="badge bg-light text-dark border px-3 py-2">
+                📖 Campus Marketplace
+            </span>
+
+        </div>
+
+
+        <!-- BOOK CARDS -->
+        <div class="row g-4">
+
+            @foreach (var book in books)
+            {
+                <div class="col-12 col-md-6 col-xl-4">
+
+                    <div class="card h-100 border-0 shadow-sm overflow-hidden">
+
+
+                        <!-- BOOK IMAGE -->
+                        <div class="position-relative">
+
+                            @if (!string.IsNullOrWhiteSpace(book.ImagePath))
+                            {
+                                <img src="@book.ImagePath"
+                                     class="card-img-top"
+                                     style="height:240px; object-fit:cover;"
+                                     alt="@book.Title"
+                                     loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="bg-light d-flex align-items-center justify-content-center"
+                                     style="height:240px;">
+
+                                    <div class="text-center">
+
+                                        <div style="font-size:56px;">
+                                            📚
+                                        </div>
+
+                                        <small class="text-muted">
+                                            No image available
+                                        </small>
+
+                                    </div>
+
+                                </div>
+                            }
+
+
+                            <!-- STATUS -->
+                            <div class="position-absolute top-0 end-0 m-3">
+
+                                <span class="badge @GetStatusClass(book.Status) px-3 py-2 shadow-sm">
+
+                                    @if (book.Status == AvailabilityStatus.Available)
+                                    {
+                                        <span>✓ Available</span>
+                                    }
+                                    else if (book.Status == AvailabilityStatus.Sold)
+                                    {
+                                        <span>Sold</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Exchanged</span>
+                                    }
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- CARD BODY -->
+                        <div class="card-body p-4">
+
+
+                            <!-- TITLE -->
+                            <h5 class="fw-bold mb-1"
+                                style="line-height:1.4;">
+
+                                @book.Title
+
+                            </h5>
+
+
+                            <!-- AUTHOR -->
+                            <p class="text-muted mb-3">
+
+                                <span>✍️</span>
+                                @book.Author
+
+                            </p>
+
+
+                            <!-- PRICE -->
+                            <div class="mb-3">
+
+                                <span class="fs-4 fw-bold text-primary">
+
+                                    ₹@book.Price.ToString("N2")
+
+                                </span>
+
+                            </div>
+
+
+                            <!-- TAGS -->
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+
+                                <span class="badge @GetListingClass(book.ListingType)">
+                                    @if (book.ListingType == ListingType.Sell)
+                                    {
+                                        <span>💰 For Sale</span>
+                                    }
+                                    else
+                                    {
+                                        <span>🔄 Exchange</span>
+                                    }
+                                </span>
+
+
+                                <span class="badge @GetConditionClass(book.Condition)">
+                                    @book.Condition
+                                </span>
+
+                            </div>
+
+
+                            <!-- BOOK INFORMATION -->
+                            <div class="small">
+
+                                <div class="d-flex mb-2">
+
+                                    <span class="text-muted"
+                                          style="width:105px;">
+                                        Department
+                                    </span>
+
+                                    <strong>
+                                        @book.Department
+                                    </strong>
+
+                                </div>
+
+
+                                <div class="d-flex mb-2">
+
+                                    <span class="text-muted"
+                                          style="width:105px;">
+                                        Semester
+                                    </span>
+
+                                    <strong>
+                                        @book.Semester
+                                    </strong>
+
+                                </div>
+
+
+                                <div class="d-flex mb-2">
+
+                                    <span class="text-muted"
+                                          style="width:105px;">
+                                        Subject
+                                    </span>
+
+                                    <strong>
+                                        @book.Subject
+                                    </strong>
+
+                                </div>
+
+
+                                @if (!string.IsNullOrWhiteSpace(book.ISBN))
+                                {
+                                    <div class="d-flex mb-2">
+
+                                        <span class="text-muted"
+                                              style="width:105px;">
+                                            ISBN
+                                        </span>
+
+                                        <strong>
+                                            @book.ISBN
+                                        </strong>
+
+                                    </div>
+                                }
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- CARD FOOTER -->
+                        <div class="card-footer bg-white border-0 p-4 pt-0">
+
+                            <a asp-action="Details"
+                               asp-route-id="@book.Id"
+                               class="btn btn-primary w-100">
+
+                                👁️ View Details
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+    }
+
+</div>

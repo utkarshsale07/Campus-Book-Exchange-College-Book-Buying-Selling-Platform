@@ -1,0 +1,523 @@
+﻿@model CampusBookExchange.Models.Book
+@using CampusBookExchange.Models
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = Model.Title;
+
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var isOwner = User.Identity?.IsAuthenticated == true &&
+                  currentUserId == Model.SellerId;
+
+    var isAvailable = Model.Status == AvailabilityStatus.Available;
+
+    string statusClass = Model.Status switch
+    {
+        AvailabilityStatus.Available => "bg-success",
+        AvailabilityStatus.Sold => "bg-danger",
+        AvailabilityStatus.Exchanged => "bg-secondary",
+        _ => "bg-secondary"
+    };
+
+    string conditionClass = Model.Condition switch
+    {
+        BookCondition.New => "bg-success",
+        BookCondition.LikeNew => "bg-primary",
+        BookCondition.Good => "bg-info text-dark",
+        BookCondition.Acceptable => "bg-warning text-dark",
+        _ => "bg-secondary"
+    };
+
+    string listingClass = Model.ListingType == ListingType.Exchange
+        ? "bg-warning text-dark"
+        : "bg-primary";
+}
+
+<div class="container py-5">
+
+    <!-- BREADCRUMB -->
+    <div class="mb-4">
+
+        <a asp-action="Index"
+           class="text-decoration-none text-muted">
+
+            ← Back to Books
+
+        </a>
+
+    </div>
+
+
+    <div class="row g-5">
+
+        <!-- ========================= -->
+        <!-- BOOK IMAGE -->
+        <!-- ========================= -->
+
+        <div class="col-12 col-lg-5">
+
+            <div class="card border-0 shadow-sm overflow-hidden">
+
+                @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
+                {
+                    <img src="@Model.ImagePath"
+                         class="img-fluid"
+                         alt="@Model.Title"
+                         style="width:100%; height:520px; object-fit:cover;" />
+                }
+                else
+                {
+                    <div class="bg-light d-flex align-items-center justify-content-center"
+                         style="height:520px;">
+
+                        <div class="text-center text-muted">
+
+                            <div style="font-size:80px;">
+                                📚
+                            </div>
+
+                            <h5 class="mt-3">
+                                No Image Available
+                            </h5>
+
+                            <p class="small mb-0">
+                                The seller did not upload a book image.
+                            </p>
+
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+
+
+            <!-- LISTING TYPE -->
+            <div class="d-flex justify-content-center gap-2 mt-3">
+
+                <span class="badge @listingClass px-3 py-2">
+
+                    @if (Model.ListingType == ListingType.Sell)
+                    {
+                        <span>💰 For Sale</span>
+                    }
+                    else
+                    {
+                        <span>🔄 Available for Exchange</span>
+                    }
+
+                </span>
+
+
+                <span class="badge @conditionClass px-3 py-2">
+
+                    @Model.Condition
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- ========================= -->
+        <!-- BOOK INFORMATION -->
+        <!-- ========================= -->
+
+        <div class="col-12 col-lg-7">
+
+            <!-- TITLE + STATUS -->
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-3">
+
+                <div>
+
+                    <h1 class="fw-bold mb-2">
+                        @Model.Title
+                    </h1>
+
+                    <h5 class="text-muted mb-0">
+                        by @Model.Author
+                    </h5>
+
+                </div>
+
+
+                <span class="badge @statusClass fs-6 px-3 py-2">
+
+                    @if (Model.Status == AvailabilityStatus.Available)
+                    {
+                        <span>✓ Available</span>
+                    }
+                    else if (Model.Status == AvailabilityStatus.Sold)
+                    {
+                        <span>Sold</span>
+                    }
+                    else
+                    {
+                        <span>🔄 Exchanged</span>
+                    }
+
+                </span>
+
+            </div>
+
+
+            <!-- PRICE -->
+            <div class="mb-4">
+
+                <span class="text-muted d-block small">
+                    @(
+                        Model.ListingType == ListingType.Exchange
+                            ? "Exchange Listing"
+                            : "Selling Price"
+                    )
+                </span>
+
+                @if (Model.ListingType == ListingType.Exchange)
+                {
+                    <h2 class="fw-bold text-primary mb-0">
+                        🔄 Exchange
+                    </h2>
+                }
+                else
+                {
+                    <h2 class="fw-bold text-primary mb-0">
+                        ₹@Model.Price.ToString("N2")
+                    </h2>
+                }
+
+            </div>
+
+
+            <!-- BOOK INFORMATION CARD -->
+            <div class="card border-0 bg-light shadow-sm mb-4">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        📖 Book Information
+                    </h5>
+
+                    <div class="row">
+
+                        <!-- Department -->
+                        <div class="col-12 col-sm-6 mb-4">
+
+                            <div class="text-muted small mb-1">
+                                Department
+                            </div>
+
+                            <div class="fw-semibold">
+                                @Model.Department
+                            </div>
+
+                        </div>
+
+
+                        <!-- Semester -->
+                        <div class="col-12 col-sm-6 mb-4">
+
+                            <div class="text-muted small mb-1">
+                                Semester
+                            </div>
+
+                            <div class="fw-semibold">
+                                Semester @Model.Semester
+                            </div>
+
+                        </div>
+
+
+                        <!-- Subject -->
+                        <div class="col-12 col-sm-6 mb-4">
+
+                            <div class="text-muted small mb-1">
+                                Subject
+                            </div>
+
+                            <div class="fw-semibold">
+                                @Model.Subject
+                            </div>
+
+                        </div>
+
+
+                        <!-- Condition -->
+                        <div class="col-12 col-sm-6 mb-4">
+
+                            <div class="text-muted small mb-1">
+                                Condition
+                            </div>
+
+                            <div>
+
+                                <span class="badge @conditionClass">
+                                    @Model.Condition
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Listing Type -->
+                        <div class="col-12 col-sm-6 mb-4">
+
+                            <div class="text-muted small mb-1">
+                                Listing Type
+                            </div>
+
+                            <div>
+
+                                <span class="badge @listingClass">
+                                    @Model.ListingType
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ISBN -->
+                        @if (!string.IsNullOrWhiteSpace(Model.ISBN))
+                        {
+                            <div class="col-12 col-sm-6 mb-4">
+
+                                <div class="text-muted small mb-1">
+                                    ISBN
+                                </div>
+
+                                <div class="fw-semibold">
+                                    @Model.ISBN
+                                </div>
+
+                            </div>
+                        }
+
+
+                        <!-- Posted Date -->
+                        <div class="col-12 col-sm-6">
+
+                            <div class="text-muted small mb-1">
+                                Listed On
+                            </div>
+
+                            <div class="fw-semibold">
+                                @Model.DatePosted.ToString("dd MMM yyyy")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- DESCRIPTION -->
+            <div class="mb-4">
+
+                <h5 class="fw-bold mb-3">
+                    📝 Description
+                </h5>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Description))
+                {
+                    <div class="text-muted"
+                         style="white-space:pre-line; line-height:1.7;">
+
+                        @Model.Description
+
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">
+                        No description provided by the seller.
+                    </p>
+                }
+
+            </div>
+
+
+            <hr class="my-4" />
+
+
+            <!-- ========================= -->
+            <!-- SELLER -->
+            <!-- ========================= -->
+
+            <div class="card border-0 bg-light mb-4">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-3">
+                        👤 Seller Information
+                    </h5>
+
+                    @if (Model.Seller != null)
+                    {
+                        <div class="d-flex align-items-center gap-3">
+
+                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
+                                 style="width:50px; height:50px; font-size:22px;">
+
+                                👤
+
+                            </div>
+
+                            <div>
+
+                                @if (!string.IsNullOrWhiteSpace(Model.Seller.FullName))
+                                {
+                                    <div class="fw-semibold">
+                                        @Model.Seller.FullName
+                                    </div>
+                                }
+
+                                <div class="text-muted small">
+                                    @Model.Seller.Email
+                                </div>
+
+                                @if (!string.IsNullOrWhiteSpace(Model.Seller.Department))
+                                {
+                                    <div class="text-muted small">
+                                        🏫 @Model.Seller.Department
+                                    </div>
+                                }
+
+                            </div>
+
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">
+                            Seller information is unavailable.
+                        </p>
+                    }
+
+                </div>
+
+            </div>
+
+
+            <!-- ========================= -->
+            <!-- ACTIONS -->
+            <!-- ========================= -->
+
+            <div class="d-flex flex-column flex-sm-row flex-wrap gap-2 mt-4">
+
+
+                <!-- BUYER CONTACT -->
+                @if (!isOwner &&
+                     User.Identity?.IsAuthenticated == true &&
+                     isAvailable)
+                {
+                    <a asp-controller="Messages"
+                       asp-action="Send"
+                       asp-route-receiverId="@Model.SellerId"
+                       asp-route-bookId="@Model.Id"
+                       class="btn btn-primary btn-lg">
+
+                        💬 Contact Seller
+
+                    </a>
+                }
+
+
+                <!-- LOGIN -->
+                @if (!isOwner &&
+                     User.Identity?.IsAuthenticated != true &&
+                     isAvailable)
+                {
+                    <a asp-controller="Account"
+                       asp-action="Login"
+                       asp-route-returnUrl="@Context.Request.Path"
+                       class="btn btn-primary btn-lg">
+
+                        🔐 Login to Contact Seller
+
+                    </a>
+                }
+
+
+                <!-- SOLD -->
+                @if (Model.Status == AvailabilityStatus.Sold)
+                {
+                    <button type="button"
+                            class="btn btn-danger btn-lg"
+                            disabled>
+
+                        🔴 Book Sold
+
+                    </button>
+                }
+
+
+                <!-- EXCHANGED -->
+                @if (Model.Status == AvailabilityStatus.Exchanged)
+                {
+                    <button type="button"
+                            class="btn btn-secondary btn-lg"
+                            disabled>
+
+                        🔄 Book Exchanged
+
+                    </button>
+                }
+
+
+                <!-- OWNER CONTROLS -->
+                @if (isOwner)
+                {
+                    <a asp-action="Edit"
+                       asp-route-id="@Model.Id"
+                       class="btn btn-warning btn-lg">
+
+                        ✏️ Edit Listing
+
+                    </a>
+
+                    <a asp-action="MyListings"
+                       class="btn btn-outline-primary btn-lg">
+
+                        📚 My Listings
+
+                    </a>
+                }
+
+
+                <!-- BACK -->
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary btn-lg">
+
+                    ← Back to Books
+
+                </a>
+
+            </div>
+
+
+            <!-- OWNER MESSAGE -->
+            @if (isOwner)
+            {
+                <div class="alert alert-info mt-4 mb-0">
+
+                    <strong>ℹ️ This is your listing.</strong>
+
+                    You can edit or manage this book from
+                    <a asp-action="MyListings"
+                       class="alert-link">
+                        My Listings
+                    </a>.
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>

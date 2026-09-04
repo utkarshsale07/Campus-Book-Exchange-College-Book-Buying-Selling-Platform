@@ -1,0 +1,513 @@
+﻿@model IEnumerable<CampusBookExchange.Models.Book>
+@using CampusBookExchange.Models
+
+@{
+    ViewData["Title"] = "My Listings";
+
+    var books = Model?.ToList() ?? new List<CampusBookExchange.Models.Book>();
+
+    string GetStatusClass(AvailabilityStatus status)
+    {
+        return status switch
+        {
+            AvailabilityStatus.Available => "bg-success",
+            AvailabilityStatus.Sold => "bg-danger",
+            AvailabilityStatus.Exchanged => "bg-secondary",
+            _ => "bg-secondary"
+        };
+    }
+
+    string GetConditionClass(BookCondition condition)
+    {
+        return condition switch
+        {
+            BookCondition.New => "bg-success",
+            BookCondition.LikeNew => "bg-primary",
+            BookCondition.Good => "bg-info text-dark",
+            BookCondition.Acceptable => "bg-warning text-dark",
+            _ => "bg-secondary"
+        };
+    }
+
+    string GetListingClass(ListingType listingType)
+    {
+        return listingType == ListingType.Exchange
+            ? "bg-warning text-dark"
+            : "bg-primary";
+    }
+}
+
+<div class="container py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+
+        <div>
+
+            <h1 class="fw-bold mb-1">
+                📚 My Listings
+            </h1>
+
+            <p class="text-muted mb-0">
+                Manage the books you have listed on the campus marketplace.
+            </p>
+
+        </div>
+
+
+        <a asp-action="Create"
+           class="btn btn-primary">
+
+            ➕ List a Book
+
+        </a>
+
+    </div>
+
+
+    <!-- SUCCESS MESSAGE -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm"
+             role="alert">
+
+            <strong>✓ Success:</strong>
+            @TempData["Success"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+
+    <!-- ERROR MESSAGE -->
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm"
+             role="alert">
+
+            <strong>⚠ Error:</strong>
+            @TempData["Error"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+
+    @if (!books.Any())
+    {
+        <!-- EMPTY STATE -->
+
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-body text-center py-5">
+
+                <div style="font-size:70px;">
+                    📚
+                </div>
+
+                <h3 class="fw-bold mt-3">
+                    No Listings Yet
+                </h3>
+
+                <p class="text-muted mb-4">
+                    You haven't listed any academic books yet.
+                    Start selling or exchanging your books with students on campus.
+                </p>
+
+                <a asp-action="Create"
+                   class="btn btn-primary btn-lg">
+
+                    ➕ List Your First Book
+
+                </a>
+
+            </div>
+
+        </div>
+    }
+    else
+    {
+        <!-- LISTING SUMMARY -->
+
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-3 gap-2">
+
+            <div>
+
+                <h4 class="fw-bold mb-1">
+                    Your Books
+                </h4>
+
+                <span class="text-muted">
+                    @books.Count listing(s)
+                </span>
+
+            </div>
+
+            <span class="badge bg-light text-dark border px-3 py-2">
+                📖 Campus Marketplace
+            </span>
+
+        </div>
+
+
+        <!-- BOOK CARDS -->
+
+        <div class="row g-4">
+
+            @foreach (var book in books)
+            {
+                <div class="col-12 col-md-6 col-xl-4">
+
+                    <div class="card h-100 border-0 shadow-sm overflow-hidden">
+
+
+                        <!-- IMAGE -->
+
+                        <div class="position-relative">
+
+                            @if (!string.IsNullOrWhiteSpace(book.ImagePath))
+                            {
+                                <img src="@book.ImagePath"
+                                     class="card-img-top"
+                                     alt="@book.Title"
+                                     loading="lazy"
+                                     style="height:230px; object-fit:cover;" />
+                            }
+                            else
+                            {
+                                <div class="bg-light d-flex align-items-center justify-content-center"
+                                     style="height:230px;">
+
+                                    <div class="text-center text-muted">
+
+                                        <div style="font-size:60px;">
+                                            📚
+                                        </div>
+
+                                        <small>
+                                            No image available
+                                        </small>
+
+                                    </div>
+
+                                </div>
+                            }
+
+
+                            <!-- STATUS BADGE -->
+
+                            <div class="position-absolute top-0 end-0 m-3">
+
+                                <span class="badge @GetStatusClass(book.Status) px-3 py-2 shadow-sm">
+
+                                    @if (book.Status == AvailabilityStatus.Available)
+                                    {
+                                        <span>✓ Available</span>
+                                    }
+                                    else if (book.Status == AvailabilityStatus.Sold)
+                                    {
+                                        <span>Sold</span>
+                                    }
+                                    else
+                                    {
+                                        <span>🔄 Exchanged</span>
+                                    }
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- CARD BODY -->
+
+                        <div class="card-body p-4">
+
+                            <!-- TITLE -->
+
+                            <h5 class="fw-bold mb-1">
+                                @book.Title
+                            </h5>
+
+
+                            <!-- AUTHOR -->
+
+                            <p class="text-muted mb-3">
+                                ✍️ @book.Author
+                            </p>
+
+
+                            <!-- PRICE -->
+                            @if (book.ListingType == ListingType.Exchange)
+                            {
+                                <div class="mb-3">
+
+                                    <span class="fs-5 fw-bold text-primary">
+                                        🔄 Exchange
+                                    </span>
+
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="mb-3">
+
+                                    <span class="fs-4 fw-bold text-primary">
+                                        ₹@book.Price.ToString("N2")
+                                    </span>
+
+                                </div>
+                            }
+
+
+                            <!-- TAGS -->
+
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+
+                                <span class="badge @GetListingClass(book.ListingType)">
+
+                                    @if (book.ListingType == ListingType.Sell)
+                                    {
+                                        <span>💰 For Sale</span>
+                                    }
+                                    else
+                                    {
+                                        <span>🔄 Exchange</span>
+                                    }
+
+                                </span>
+
+
+                                <span class="badge @GetConditionClass(book.Condition)">
+                                    @book.Condition
+                                </span>
+
+                            </div>
+
+
+                            <!-- BOOK INFORMATION -->
+
+                            <div class="small">
+
+                                <div class="d-flex mb-2">
+
+                                    <span class="text-muted"
+                                          style="width:100px;">
+                                        Department
+                                    </span>
+
+                                    <strong>
+                                        @book.Department
+                                    </strong>
+
+                                </div>
+
+
+                                <div class="d-flex mb-2">
+
+                                    <span class="text-muted"
+                                          style="width:100px;">
+                                        Semester
+                                    </span>
+
+                                    <strong>
+                                        @book.Semester
+                                    </strong>
+
+                                </div>
+
+
+                                <div class="d-flex mb-2">
+
+                                    <span class="text-muted"
+                                          style="width:100px;">
+                                        Subject
+                                    </span>
+
+                                    <strong>
+                                        @book.Subject
+                                    </strong>
+
+                                </div>
+
+
+                                @if (!string.IsNullOrWhiteSpace(book.ISBN))
+                                {
+                                    <div class="d-flex mb-2">
+
+                                        <span class="text-muted"
+                                              style="width:100px;">
+                                            ISBN
+                                        </span>
+
+                                        <strong>
+                                            @book.ISBN
+                                        </strong>
+
+                                    </div>
+                                }
+
+
+                                <div class="d-flex">
+
+                                    <span class="text-muted"
+                                          style="width:100px;">
+                                        Listed
+                                    </span>
+
+                                    <strong>
+                                        @book.DatePosted.ToString("dd MMM yyyy")
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- CARD FOOTER -->
+
+                        <div class="card-footer bg-white border-0 p-4 pt-0">
+
+                            <div class="d-grid gap-2">
+
+
+                                <!-- VIEW -->
+
+                                <a asp-action="Details"
+                                   asp-route-id="@book.Id"
+                                   class="btn btn-outline-primary">
+
+                                    👁️ View Details
+
+                                </a>
+
+
+                                <!-- EDIT -->
+
+                                <a asp-action="Edit"
+                                   asp-route-id="@book.Id"
+                                   class="btn btn-outline-warning">
+
+                                    ✏️ Edit Listing
+
+                                </a>
+
+
+                                <!-- DELETE -->
+
+                                <form asp-action="Delete"
+                                      asp-route-id="@book.Id"
+                                      method="post"
+                                      class="m-0">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit"
+                                            class="btn btn-outline-danger w-100"
+                                            onclick="return confirm('Are you sure you want to delete this book listing? This action cannot be undone.');">
+
+                                        🗑️ Delete Listing
+
+                                    </button>
+
+                                </form>
+
+
+                                <!-- STATUS CONTROLS -->
+                                @if (book.Status == AvailabilityStatus.Available)
+                                {
+                                    <!-- MARK SOLD -->
+
+                                    <form asp-action="MarkSold"
+                                          method="post"
+                                          class="m-0">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden"
+                                               name="id"
+                                               value="@book.Id" />
+
+                                        <button type="submit"
+                                                class="btn btn-danger w-100"
+                                                onclick="return confirm('Mark this book as sold?');">
+
+                                            ✓ Mark as Sold
+
+                                        </button>
+
+                                    </form>
+
+
+                                    <!-- MARK EXCHANGED -->
+
+                                    <form asp-action="MarkExchanged"
+                                          method="post"
+                                          class="m-0">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden"
+                                               name="id"
+                                               value="@book.Id" />
+
+                                        <button type="submit"
+                                                class="btn btn-secondary w-100"
+                                                onclick="return confirm('Mark this book as exchanged?');">
+
+                                            🔄 Mark as Exchanged
+
+                                        </button>
+
+                                    </form>
+                                }
+                                else
+                                {
+                                    <!-- MARK AVAILABLE -->
+
+                                    <form asp-action="MarkAvailable"
+                                          method="post"
+                                          class="m-0">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden"
+                                               name="id"
+                                               value="@book.Id" />
+
+                                        <button type="submit"
+                                                class="btn btn-outline-success w-100"
+                                                onclick="return confirm('Make this book available again?');">
+
+                                            ↻ Mark as Available
+
+                                        </button>
+
+                                    </form>
+                                }
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+    }
+
+</div>
